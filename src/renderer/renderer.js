@@ -43,6 +43,11 @@ const els = {
   findNext: $('#find-next'),
   findClose: $('#find-close'),
   settingsBtn: $('#settings-btn'),
+  gameBoostBtn: $('#game-boost-btn'),
+  relaunchBar: $('#relaunch-bar'),
+  relaunchStatus: $('#relaunch-status'),
+  relaunchNowBtn: $('#relaunch-now-btn'),
+  relaunchCancelBtn: $('#relaunch-cancel-btn'),
 };
 
 let state = { tabs: [], activeId: null, tabCount: 0 };
@@ -73,9 +78,11 @@ function isNewTabUrl(url) {
 
 function updateChromeHeight() {
   let height = 92;
+  const relaunchVisible = els.relaunchBar && !els.relaunchBar.classList.contains('hidden');
   const bmVisible = !els.bookmarksBar.classList.contains('hidden');
   const dlVisible = !els.downloadsPanel.classList.contains('hidden');
 
+  if (relaunchVisible) height += 28;
   if (bmVisible) height += 26;
   if (dlVisible) height += 80;
 
@@ -486,6 +493,58 @@ if (els.settingsBtn) {
   els.settingsBtn.addEventListener('click', () => {
     if (astra && astra.openSettings) astra.openSettings();
   });
+}
+
+// ---- Game Boost (--disable-frame-rate-limit --disable-gpu-vsync) ----
+function renderGameBoost(gb) {
+  if (!gb || !els.gameBoostBtn) return;
+  const labelEl = els.gameBoostBtn.querySelector('.boost-label');
+
+  els.gameBoostBtn.classList.toggle('boost-active', !!gb.activeInInstance && !gb.relaunchPending);
+  els.gameBoostBtn.classList.toggle('boost-pending', !!gb.relaunchPending);
+
+  if (gb.relaunchPending) {
+    if (labelEl) labelEl.textContent = `${gb.countdown}s`;
+    els.gameBoostBtn.title = `Game Boost: Relaunching in ${gb.countdown}s (click to cancel)`;
+  } else if (gb.activeInInstance) {
+    if (labelEl) labelEl.textContent = 'BOOST:ON';
+    els.gameBoostBtn.title = 'Game Boost ACTIVE (--disable-frame-rate-limit --disable-gpu-vsync). Click to disable & relaunch.';
+  } else {
+    if (labelEl) labelEl.textContent = 'BOOST';
+    els.gameBoostBtn.title = 'Game Boost: Unlock FPS & Disable GPU VSync (--disable-frame-rate-limit --disable-gpu-vsync)';
+  }
+
+  if (els.relaunchBar && els.relaunchStatus) {
+    if (gb.relaunchPending) {
+      const actionText = gb.enabled
+        ? 'Enabling --disable-frame-rate-limit --disable-gpu-vsync'
+        : 'Disabling Game Boost flags';
+      els.relaunchStatus.textContent = `⚡ GAME BOOST // ${actionText} — Relaunching in ${gb.countdown}s... (tabs will be restored)`;
+      els.relaunchBar.classList.remove('hidden');
+    } else {
+      els.relaunchBar.classList.add('hidden');
+    }
+    updateChromeHeight();
+  }
+}
+
+if (els.gameBoostBtn) {
+  els.gameBoostBtn.addEventListener('click', () => {
+    if (astra && astra.toggleGameBoost) astra.toggleGameBoost();
+  });
+}
+if (els.relaunchNowBtn) {
+  els.relaunchNowBtn.addEventListener('click', () => {
+    if (astra && astra.relaunchNow) astra.relaunchNow();
+  });
+}
+if (els.relaunchCancelBtn) {
+  els.relaunchCancelBtn.addEventListener('click', () => {
+    if (astra && astra.cancelGameBoostRelaunch) astra.cancelGameBoostRelaunch();
+  });
+}
+if (astra && astra.onGameBoostState) {
+  astra.onGameBoostState((gb) => renderGameBoost(gb));
 }
 
 // ---- Window Controls ----

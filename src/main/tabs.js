@@ -78,6 +78,7 @@ class TabManager {
 
     this.historyFile = path.join(app.getPath('userData'), 'history.json');
     this.pinnedFile = path.join(app.getPath('userData'), 'pinned_tabs.json');
+    this.relaunchSessionFile = path.join(app.getPath('userData'), 'relaunch_session.json');
 
     this.history = this.options.incognito ? [] : this._loadHistory();
   }
@@ -128,7 +129,61 @@ class TabManager {
     } catch (_) {}
   }
 
+  saveRelaunchSession() {
+    if (this.options.incognito) return;
+    try {
+      const tabs = this.order
+        .map((id) => this.tabs.get(id))
+        .filter(Boolean)
+        .map((tab) => ({
+          url: tab.url || HOME_URL,
+          title: tab.title || 'New Tab',
+          pinned: !!tab.pinned,
+          muted: !!tab.muted,
+          active: tab.id === this.activeId,
+        }));
+      fs.writeFileSync(this.relaunchSessionFile, JSON.stringify({ tabs }, null, 2), 'utf8');
+    } catch (_) {}
+  }
+
+  _consumeRelaunchSession() {
+    if (this.options.incognito) return null;
+    try {
+      if (fs.existsSync(this.relaunchSessionFile)) {
+        const raw = fs.readFileSync(this.relaunchSessionFile, 'utf8');
+        fs.unlinkSync(this.relaunchSessionFile);
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.tabs) && parsed.tabs.length > 0) {
+          return parsed.tabs;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   restoreSession(onStartupMode = 'continue', customUrl = '') {
+    const relaunchTabs = this._consumeRelaunchSession();
+    if (relaunchTabs) {
+      let activeTabId = null;
+      let firstTabId = null;
+      for (const item of relaunchTabs) {
+        const id = this.createTab(item.url || HOME_URL, {
+          activate: false,
+          pinned: !!item.pinned,
+        });
+        if (!firstTabId) firstTabId = id;
+        if (item.active) activeTabId = id;
+        const tab = this.tabs.get(id);
+        if (tab && item.muted && !tab.view.webContents.isDestroyed()) {
+          tab.view.webContents.setAudioMuted(true);
+          tab.muted = true;
+        }
+      }
+      this.activate(activeTabId || firstTabId);
+      this.emitState();
+      return;
+    }
+
     const savedPinned = this._loadPinned();
     let firstPinnedId = null;
 

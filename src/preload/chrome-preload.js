@@ -79,6 +79,13 @@ const api = {
   toggleMaximize: () => ipcRenderer.send('window:maximize'),
   close: () => ipcRenderer.send('window:close'),
 
+  // Game Boost (--disable-frame-rate-limit --disable-gpu-vsync)
+  getGameBoostState: () => ipcRenderer.invoke('gameboost:get'),
+  toggleGameBoost: () => ipcRenderer.invoke('gameboost:toggle'),
+  cancelGameBoostRelaunch: () => ipcRenderer.send('gameboost:cancel-relaunch'),
+  relaunchNow: () => ipcRenderer.send('gameboost:relaunch-now'),
+  onGameBoostState: (cb) => ipcRenderer.on('gameboost:state', (_e, state) => cb(state)),
+
   // Event streams
   onTabsState: (cb) => ipcRenderer.on('tabs:state', (_e, state) => cb(state)),
   onWindowState: (cb) => ipcRenderer.on('window:state', (_e, state) => cb(state)),

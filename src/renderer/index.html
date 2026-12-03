@@ -77,6 +77,10 @@
             placeholder="Search query, command (gh:, so:, yt:) or enter URL..."
           />
           <div class="omnibox-actions">
+            <button id="game-boost-btn" class="tool-btn game-boost-btn" title="Game Boost: Unlock FPS &amp; Disable GPU VSync (--disable-frame-rate-limit --disable-gpu-vsync)">
+              <span class="boost-icon">&#x26A1;</span>
+              <span class="boost-label">BOOST</span>
+            </button>
             <button id="bookmark-btn" class="tool-btn bookmark-star" title="Bookmark Page [Ctrl+D]">&#x2606;</button>
             <button id="zoom-badge" class="tool-btn zoom-btn" title="Reset Zoom [Ctrl+0]">100%</button>
             <button id="downloads-btn" class="tool-btn downloads-trigger" title="Downloads [Ctrl+J]">
@@ -97,6 +101,15 @@
           <button id="find-prev" class="find-btn" title="Previous [Shift+Enter]">&#x25B4;</button>
           <button id="find-next" class="find-btn" title="Next [Enter]">&#x25BE;</button>
           <button id="find-close" class="find-btn find-close" title="Close [Esc]">&#x2715;</button>
+        </div>
+      </div>
+
+      <!-- Game Boost Relaunch Countdown Bar (dynamically expands chrome height) -->
+      <div id="relaunch-bar" class="relaunch-bar hidden">
+        <span id="relaunch-status" class="relaunch-status">&#x26A1; GAME BOOST: Relaunching in 5s...</span>
+        <div class="relaunch-actions">
+          <button id="relaunch-now-btn" class="relaunch-btn relaunch-now">RELAUNCH NOW</button>
+          <button id="relaunch-cancel-btn" class="relaunch-btn relaunch-cancel">CANCEL</button>
         </div>
       </div>
 

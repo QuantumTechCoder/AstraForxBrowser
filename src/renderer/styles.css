@@ -924,3 +924,110 @@ body.incognito-mode .tab.active::before {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
+
+/* ==========================================================================
+   8. Game Boost Button & Relaunch Countdown Bar
+   ========================================================================== */
+
+.game-boost-btn {
+  gap: 3px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.game-boost-btn .boost-icon {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.game-boost-btn.boost-active {
+  background: rgba(0, 255, 157, 0.12);
+  border-color: rgba(0, 255, 157, 0.55);
+  color: var(--accent-green);
+  box-shadow: 0 0 10px rgba(0, 255, 157, 0.25);
+}
+
+.game-boost-btn.boost-active:hover {
+  background: rgba(0, 255, 157, 0.2);
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+.game-boost-btn.boost-pending {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: var(--accent-amber);
+  animation: boost-pulse 1s infinite ease-in-out;
+}
+
+@keyframes boost-pulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(245, 158, 11, 0.25); }
+  50% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.55); }
+}
+
+.relaunch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 10px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(0, 240, 255, 0.08));
+  border-top: 1px solid rgba(245, 158, 11, 0.45);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.relaunch-bar.hidden {
+  display: none;
+}
+
+.relaunch-status {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-amber);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.relaunch-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.relaunch-btn {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all var(--anim-fast);
+}
+
+.relaunch-now {
+  background: rgba(0, 255, 157, 0.14);
+  border: 1px solid rgba(0, 255, 157, 0.5);
+  color: var(--accent-green);
+}
+
+.relaunch-now:hover {
+  background: rgba(0, 255, 157, 0.28);
+  box-shadow: var(--glow-green);
+}
+
+.relaunch-cancel {
+  background: rgba(255, 51, 102, 0.12);
+  border: 1px solid rgba(255, 51, 102, 0.45);
+  color: var(--accent-rose);
+}
+
+.relaunch-cancel:hover {
+  background: rgba(255, 51, 102, 0.25);
+}

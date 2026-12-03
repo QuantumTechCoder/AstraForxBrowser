@@ -153,6 +153,95 @@ function broadcastDownloads() {
 const SETTINGS_FILE = path.join(app.getPath('userData'), 'settings.json');
 let settings = loadSettings();
 
+// Apply Game Boost Chromium flags before app.whenReady()
+if (settings.gameBoost) {
+  app.commandLine.appendSwitch('disable-frame-rate-limit');
+  app.commandLine.appendSwitch('disable-gpu-vsync');
+  logDebug('Game Boost active: appended --disable-frame-rate-limit --disable-gpu-vsync');
+}
+
+function isGameBoostActiveInInstance() {
+  return (
+    app.commandLine.hasSwitch('disable-frame-rate-limit') &&
+    app.commandLine.hasSwitch('disable-gpu-vsync')
+  );
+}
+
+let relaunchTimer = null;
+let relaunchCountdown = 0;
+let relaunchPending = false;
+
+function getGameBoostState() {
+  const activeInInstance = isGameBoostActiveInInstance();
+  const enabled = !!settings.gameBoost;
+  return {
+    enabled,
+    activeInInstance,
+    needsRelaunch: enabled !== activeInInstance,
+    relaunchPending,
+    countdown: relaunchCountdown,
+  };
+}
+
+function broadcastGameBoostState() {
+  const state = getGameBoostState();
+  for (const inst of windowInstances.values()) {
+    if (inst.chromeView && !inst.chromeView.webContents.isDestroyed()) {
+      inst.chromeView.webContents.send('gameboost:state', state);
+    }
+  }
+}
+
+function performRelaunch() {
+  if (relaunchTimer) {
+    clearInterval(relaunchTimer);
+    relaunchTimer = null;
+  }
+  relaunchPending = false;
+  relaunchCountdown = 0;
+
+  const targetInst =
+    (mainWindow && windowInstances.get(mainWindow.id)) ||
+    Array.from(windowInstances.values()).find((inst) => !inst.isIncognito);
+  if (targetInst && targetInst.tabs) {
+    targetInst.tabs.saveRelaunchSession();
+  }
+
+  logDebug('Relaunching AstraForx with Game Boost:', settings.gameBoost);
+  app.relaunch();
+  app.exit(0);
+}
+
+function cancelRelaunchCountdown() {
+  if (relaunchTimer) {
+    clearInterval(relaunchTimer);
+    relaunchTimer = null;
+  }
+  relaunchPending = false;
+  relaunchCountdown = 0;
+  saveSettings({ gameBoost: isGameBoostActiveInInstance() });
+  broadcastGameBoostState();
+}
+
+function startRelaunchCountdown() {
+  if (relaunchTimer) {
+    clearInterval(relaunchTimer);
+    relaunchTimer = null;
+  }
+  relaunchPending = true;
+  relaunchCountdown = 5;
+  broadcastGameBoostState();
+
+  relaunchTimer = setInterval(() => {
+    relaunchCountdown -= 1;
+    if (relaunchCountdown <= 0) {
+      performRelaunch();
+    } else {
+      broadcastGameBoostState();
+    }
+  }, 1000);
+}
+
 const BOOKMARKS_FILE = path.join(app.getPath('userData'), 'bookmarks.json');
 let bookmarks = loadBookmarks();
 let downloads = [];
@@ -171,6 +260,7 @@ function loadSettings() {
     askDownloadLocation: false,
     hardwareAcceleration: true,
     memorySaver: true,
+    gameBoost: false,
   };
   try {
     if (fs.existsSync(SETTINGS_FILE)) {
@@ -405,6 +495,9 @@ function registerIpc() {
       inst.sendDownloads(downloads);
     }
     inst.sendWindowState();
+    if (inst.chromeView && !inst.chromeView.webContents.isDestroyed()) {
+      inst.chromeView.webContents.send('gameboost:state', getGameBoostState());
+    }
   });
 
   // Dynamic chrome view height for Find in Page / Bookmarks / Panels
@@ -655,6 +748,31 @@ function registerIpc() {
     const inst = getWindowInstance(e);
     if (inst && inst.tabs) inst.tabs.clearHistory();
     return true;
+  });
+
+  // Game Boost (--disable-frame-rate-limit --disable-gpu-vsync)
+  ipcMain.handle('gameboost:get', () => getGameBoostState());
+  ipcMain.handle('gameboost:toggle', () => {
+    const nextEnabled = !settings.gameBoost;
+    saveSettings({ gameBoost: nextEnabled });
+    if (nextEnabled !== isGameBoostActiveInInstance()) {
+      startRelaunchCountdown();
+    } else {
+      if (relaunchTimer) {
+        clearInterval(relaunchTimer);
+        relaunchTimer = null;
+      }
+      relaunchPending = false;
+      relaunchCountdown = 0;
+      broadcastGameBoostState();
+    }
+    return getGameBoostState();
+  });
+  ipcMain.on('gameboost:cancel-relaunch', () => {
+    cancelRelaunchCountdown();
+  });
+  ipcMain.on('gameboost:relaunch-now', () => {
+    performRelaunch();
   });
 
   // Window operations
