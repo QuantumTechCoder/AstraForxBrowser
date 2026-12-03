@@ -2,6 +2,7 @@
 
 const path = require('path');
 const fs = require('fs');
+const { spawn } = require('child_process');
 const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, nativeTheme, dialog } = require('electron');
 
 // Force dark mode theme across all native menus and Chromium elements
@@ -170,6 +171,7 @@ function isGameBoostActiveInInstance() {
 let relaunchTimer = null;
 let relaunchCountdown = 0;
 let relaunchPending = false;
+let isRelaunchSupervisor = false;
 
 function getGameBoostState() {
   const activeInInstance = isGameBoostActiveInInstance();
@@ -208,6 +210,29 @@ function performRelaunch() {
   }
 
   logDebug('Relaunching AstraForx with Game Boost:', settings.gameBoost);
+
+  if (!app.isPackaged) {
+    // Keep the parent process alive as a lightweight stdio supervisor so the terminal
+    // stays attached to the relaunched browser and exits cleanly when it closes.
+    isRelaunchSupervisor = true;
+    for (const w of BrowserWindow.getAllWindows()) {
+      if (!w.isDestroyed()) w.destroy();
+    }
+    const args = process.argv
+      .slice(1)
+      .filter((arg) => arg !== '--disable-frame-rate-limit' && arg !== '--disable-gpu-vsync');
+    const child = spawn(process.execPath, args, { stdio: 'inherit' });
+    child.on('error', (err) => {
+      logDebug('Supervised relaunch failed, falling back to app.relaunch():', err);
+      app.relaunch();
+      app.exit(0);
+    });
+    child.on('exit', (code) => {
+      app.exit(code || 0);
+    });
+    return;
+  }
+
   app.relaunch();
   app.exit(0);
 }
@@ -808,5 +833,5 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  if (!isRelaunchSupervisor && process.platform !== 'darwin') app.quit();
 });
