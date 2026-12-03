@@ -516,9 +516,7 @@ function renderGameBoost(gb) {
 
   if (els.relaunchBar && els.relaunchStatus) {
     if (gb.relaunchPending) {
-      const actionText = gb.enabled
-        ? 'Enabling --disable-frame-rate-limit --disable-gpu-vsync'
-        : 'Disabling Game Boost flags';
+      const actionText = gb.enabled ? 'Enabling' : 'Disabling';
       els.relaunchStatus.textContent = `⚡ GAME BOOST // ${actionText} — Relaunching in ${gb.countdown}s... (tabs will be restored)`;
       els.relaunchBar.classList.remove('hidden');
     } else {
