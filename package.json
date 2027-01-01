@@ -36,7 +36,8 @@
     "start": "electron .",
     "dev": "electron . --enable-logging",
     "dist": "electron-builder --win zip --x64",
-    "pack": "electron-builder --dir --win --x64"
+    "pack": "electron-builder --dir --win --x64",
+    "test": "node --test tests/navigation.test.js"
   },
   "build": {
     "appId": "com.quantumtechcoder.astraforx",
