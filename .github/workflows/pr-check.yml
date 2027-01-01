@@ -1,0 +1,45 @@
+name: PR & Build Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check all JavaScript files
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path src -Recurse -Filter *.js
+          foreach ($f in $files) {
+            Write-Host "Checking $($f.FullName)"
+            node -c $f.FullName
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      - name: Check for hardcoded local paths
+        shell: pwsh
+        run: |
+          $hits = Select-String -Path (Get-ChildItem -Path src -Recurse -File | Select-Object -ExpandProperty FullName) -Pattern "C:\\Users\\|D:\\Arduino|/Users/|/home/"
+          if ($hits) {
+            Write-Error "Hardcoded local paths detected:`n$($hits | Out-String)"
+            exit 1
+          }
+
+      - name: Verify unpacked Windows x64 build
+        run: npm run pack

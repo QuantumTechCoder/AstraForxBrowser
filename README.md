@@ -19,18 +19,26 @@
 [![Stars](https://img.shields.io/github/stars/QuantumTechCoder/AstraForxBrowser?style=for-the-badge&color=f59e0b&logo=star)](https://github.com/QuantumTechCoder/AstraForxBrowser/stargazers)
 
 <p align="center">
+  <a href="#-screenshots"><b>Screenshots</b></a> •
   <a href="#-key-features"><b>Key Features</b></a> •
   <a href="#-void-runner-arcade"><b>Void Runner Minigame</b></a> •
   <a href="#-incognito-mode"><b>Incognito Mode</b></a> •
   <a href="#-command-omnibox"><b>CLI Omnibox</b></a> •
-  <a href="#-shortcuts"><b>Shortcuts</b></a> •
   <a href="#-download--install"><b>Download & Install</b></a> •
-  <a href="#-license"><b>License</b></a>
+  <a href="#-contributing"><b>Contributing</b></a>
 </p>
 
 ---
 
 </div>
+
+## 📸 Screenshots
+
+| Obsidian Terminal New Tab | 1-Click Game Boost Relaunch | Game Boost Active (`BOOST:ON`) |
+|---|---|---|
+| ![AstraForx New Tab](devto/assets/01-newtab.png) | ![Game Boost 5s Relaunch](devto/assets/02-game-boost-relaunch.png) | ![Game Boost Active](devto/assets/03-game-boost-active.png) |
+
+---
 
 ## 🌌 Overview
 
@@ -45,6 +53,7 @@ Say goodbye to bloated interfaces and clunky white screens. AstraForx delivers u
 | Capability | Engineering Highlight |
 |---|---|
 | **Chromium Core** | Powered by modern Electron `WebContentsView` architecture for native multi-process isolation and full web standard compatibility. |
+| **1-Click Game Boost** | Toggle `--disable-frame-rate-limit` & `--disable-gpu-vsync` straight from the address bar (`⚡ BOOST`) with a 5-second auto-relaunch countdown and full tab restoration. |
 | **Obsidian Void Theme** | Deep `#06070a` palette, hairline neon cyan (`#00f0ff`) and ultraviolet (`#a855f7`) borders, pulse radar animations, and CRT scanlines. |
 | **Astra // Void Runner** | Built-in offline endless runner mini-game featuring procedural 8-bit sound synthesis via Web Audio API—zero assets, 100% offline. |
 | **Multi-Window Incognito** | Isolated in-memory partition sessions (`session.fromPartition`) with an ultraviolet theme, telemetry indicator, and no disk logging. |
@@ -159,6 +168,12 @@ Compiled installers will be generated inside the `release/` directory.
 - **GPU Zero-Copy Pipeline**: Launches Chromium with `--enable-gpu-rasterization`, `--enable-zero-copy`, and `--enable-tcp-fast-open` for instant viewport rendering.
 - **Isolated User Storage**: Browser data, settings, history, and pinned tabs are stored in `%APPDATA%\AstraForxBrowser`.
 - **Zero Telemetry Leaks**: AstraForx does not harvest your browsing data, send background telemetry pings, or bundle ads.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Check out [good first issues](https://github.com/QuantumTechCoder/AstraForxBrowser/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or read the [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before opening a Pull Request.
 
 ---
 

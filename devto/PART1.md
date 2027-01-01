@@ -1,5 +1,5 @@
 ---
-title: "AstraForx: A Cybernetic Chromium Browser With 1-Click Game Boost (Unlocked FPS + No VSync)"
+title: "Show DEV: AstraForx — A Cybernetic Chromium Browser With 1-Click Game Boost (Unlocked FPS + No VSync)"
 published: false
 description: "Why I built an obsidian-dark Chromium browser with a 1-click --disable-frame-rate-limit --disable-gpu-vsync toggle, auto-relaunch tab restoration, and an offline synth runner."
 tags: showdev, discuss, electron, opensource
