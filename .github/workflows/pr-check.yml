@@ -41,5 +41,8 @@ jobs:
             exit 1
           }
 
+      - name: Run unit tests
+        run: npm test
+
       - name: Verify unpacked Windows x64 build
         run: npm run pack
